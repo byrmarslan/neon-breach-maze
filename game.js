@@ -20,9 +20,11 @@
     GROUND_VISION: 1.5,      // radius in tiles (tight raycasted line-of-sight)
     LEVITATION_VISION: 4.5,  // radius in tiles (still occluded by walls)
     START_ANTI_GRAV: 1,
-    START_WALL_BREAKERS: 0,
+    START_WALL_BREAKERS: 2,
     BREAKABLE_WALL_RATIO: 0.16,
+    PROXIMITY_GLOW_DISTANCE: 4,
     MAP_SHIFT_INTERVAL: 120,
+    MAP_SHIFT_INTERVAL_INCREMENT: 60,
     MAP_SHIFT_WARNING_DURATION: 2.5,
     GHOST_HUNTER_INTERVAL: 30,
     GHOST_HUNTER_DURATION: 5,
@@ -622,7 +624,7 @@
         [openCells[i], openCells[j]] = [openCells[j], openCells[i]];
       }
 
-      const numSingularities = 2 + Math.floor(Math.random() * 2);
+      const numSingularities = 1;
       for (let i = 0; i < numSingularities && openCells.length > 0; i++) {
         const { r, c } = openCells.pop();
         this.grid[r][c] = TILE.SINGULARITY;
@@ -719,6 +721,29 @@
         r += Math.sign(end.r - r);
         if (this.grid[r][c] !== TILE.EXIT) this.grid[r][c] = TILE.FLOOR;
       }
+    }
+
+    findNearestSafeFloor(worldX, worldY) {
+      let nearest = null;
+      let shortestDistance = Infinity;
+      const tileSize = CONFIG.TILE_SIZE;
+
+      for (let r = 1; r < this.rows - 1; r++) {
+        for (let c = 1; c < this.cols - 1; c++) {
+          if (this.grid[r][c] !== TILE.FLOOR) continue;
+
+          const centerX = c * tileSize + tileSize / 2;
+          const centerY = r * tileSize + tileSize / 2;
+          const distance = Math.hypot(centerX - worldX, centerY - worldY);
+          if (distance < shortestDistance) {
+            shortestDistance = distance;
+            nearest = { r, c };
+          }
+        }
+      }
+
+      if (!nearest) throw new Error('Maze has no safe floor tile for levitation landing.');
+      return nearest;
     }
 
     limitHazardTraps(count) {
@@ -870,7 +895,7 @@
       this.sound = soundSystem;
       this.particles = particleSystem;
 
-      this.wallBreakers = CONFIG.START_WALL_BREAKERS; // 0
+      this.wallBreakers = CONFIG.START_WALL_BREAKERS;
       this.antiGravCharges = CONFIG.START_ANTI_GRAV;   // 1
 
       this.wallsDestroyedCount = 0;
@@ -1000,16 +1025,13 @@
           this.isLevitating = false;
           this.antiGravTimer = 0;
 
-          // RISK/REWARD RULE: Check if center is trapped inside a wall.
           const tr = Math.floor(this.y / tileSize);
           const tc = Math.floor(this.x / tileSize);
           if (maze.isTileSolidForPlayer(tr, tc, false)) {
-            this.sound.playTrapped();
-            this.particles.spawnQuantumGlitch(this.x, this.y, 40);
-            this.x = this.startX;
-            this.y = this.startY;
-            this.facing = { x: 1, y: 0 };
-            return { event: 'TRAPPED' };
+            const landing = maze.findNearestSafeFloor(this.x, this.y);
+            this.x = landing.c * tileSize + tileSize / 2;
+            this.y = landing.r * tileSize + tileSize / 2;
+            this.particles.spawnQuantumGlitch(this.x, this.y, 24);
           }
         }
       } else {
@@ -1281,7 +1303,8 @@
       this.encounters = new GameState.EncounterManager(this);
 
       this.level = 1;
-      this.mapShiftTimeRemaining = CONFIG.MAP_SHIFT_INTERVAL;
+      this.mapShiftInterval = CONFIG.MAP_SHIFT_INTERVAL;
+      this.mapShiftTimeRemaining = this.mapShiftInterval;
       this.mapShiftWarningActive = false;
       this.mapShiftPulseTimer = 0;
       this.hunterSpawnTimer = CONFIG.GHOST_HUNTER_INTERVAL;
@@ -1320,7 +1343,7 @@
       this.trapsRemaining = this.maze.traps.length;
       this.levelStartPos = { ...this.maze.startPos };
       this.explored = Array.from({ length: gridDim }, () => new Array(gridDim).fill(false));
-      this.mapShiftTimeRemaining = CONFIG.MAP_SHIFT_INTERVAL;
+      this.mapShiftTimeRemaining = this.mapShiftInterval;
       this.mapShiftWarningActive = false;
       this.mapShiftPulseTimer = 0;
       this.mapShiftWarning.classList.remove('show');
@@ -1552,7 +1575,8 @@
       this.hunter = null;
       this.maze = nextMaze;
       this.explored = Array.from({ length: nextMaze.rows }, () => new Array(nextMaze.cols).fill(false));
-      this.mapShiftTimeRemaining = CONFIG.MAP_SHIFT_INTERVAL;
+      this.mapShiftInterval += CONFIG.MAP_SHIFT_INTERVAL_INCREMENT;
+      this.mapShiftTimeRemaining = this.mapShiftInterval;
       this.mapShiftWarningActive = false;
       this.mapShiftPulseTimer = 0;
       this.mapShiftWarning.classList.remove('show');
@@ -1680,9 +1704,7 @@
 
         const playerRes = this.player.update(dt, inputDir, this.maze, this.maze.exitPos);
         if (playerRes) {
-          if (playerRes.event === 'TRAPPED') {
-            this.triggerAlert(this.t('alert_collapse_title'), this.t('alert_collapse_desc'));
-          } else if (playerRes.event === 'HAZARD_TOUCHED') {
+          if (playerRes.event === 'HAZARD_TOUCHED') {
             this.trapsRemaining = Math.max(0, this.trapsRemaining - 1);
             this.triggerAlert(this.t('alert_hazard_title'), this.t('alert_hazard_desc'));
           }

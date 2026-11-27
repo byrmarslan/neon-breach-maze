@@ -167,10 +167,12 @@
 
       this.timerDisplay.textContent = this.formatTime(this.gameTime);
       if (this.mapShiftDisplay && this.mapShiftProgress && this.mapShiftMeter) {
-        const remaining = Math.max(0, Math.min(CONFIG.MAP_SHIFT_INTERVAL, this.mapShiftTimeRemaining));
+        const interval = this.mapShiftInterval;
+        const remaining = Math.max(0, Math.min(interval, this.mapShiftTimeRemaining));
         this.mapShiftDisplay.textContent = this.formatTime(remaining);
-        this.mapShiftMeter.style.width = `${(remaining / CONFIG.MAP_SHIFT_INTERVAL) * 100}%`;
+        this.mapShiftMeter.style.width = `${(remaining / interval) * 100}%`;
         this.mapShiftProgress.setAttribute('aria-valuenow', remaining.toFixed(1));
+        this.mapShiftProgress.setAttribute('aria-valuemax', String(interval));
       }
   };
 
@@ -204,6 +206,7 @@
 
       // 4. RENDER FOG OF WAR (STRICT RAYCASTED LINE-OF-SIGHT)
       this.renderDarknessMask(ctx, w, h, tileSize);
+      this.drawNearbyLandmarkGlows(ctx, tileSize);
 
       if (this.hunter) this.hunter.draw(ctx);
 
@@ -385,6 +388,53 @@
           }
         }
       }
+  };
+
+  GameState.Game.prototype.drawNearbyLandmarkGlows = function (ctx, tileSize) {
+      const playerCell = {
+        r: Math.floor(this.player.y / tileSize),
+        c: Math.floor(this.player.x / tileSize),
+      };
+      const distances = this.maze.computeBFS(playerCell);
+      const colors = {
+        [TILE.HAZARD_TRAP]: [251, 113, 133],
+        [TILE.SINGULARITY]: [192, 132, 252],
+        [TILE.ALTAR]: [251, 191, 36],
+      };
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let r = 1; r < this.maze.rows - 1; r++) {
+        for (let c = 1; c < this.maze.cols - 1; c++) {
+          const tile = this.maze.get(r, c);
+          const color = colors[tile];
+          if (!color) continue;
+
+          if (tile === TILE.HAZARD_TRAP) {
+            const trap = this.maze.traps.find((entry) => entry.r === r && entry.c === c);
+            if (!trap || !trap.active) continue;
+          }
+
+          const distance = distances.get(`${r},${c}`);
+          if (distance === undefined || distance > CONFIG.PROXIMITY_GLOW_DISTANCE) continue;
+
+          const centerX = c * tileSize + tileSize / 2;
+          const centerY = r * tileSize + tileSize / 2;
+          if (!this.hasLineOfSight(this.player.x, this.player.y, centerX, centerY)) continue;
+
+          const intensity = (CONFIG.PROXIMITY_GLOW_DISTANCE + 1 - distance) / CONFIG.PROXIMITY_GLOW_DISTANCE;
+          const radius = tileSize * (0.32 + intensity * 0.1);
+          const pulse = 0.75 + Math.sin(this.portalAnimationAngle * 4 + r + c) * 0.25;
+          const glow = ctx.createRadialGradient(centerX, centerY, 1, centerX, centerY, radius);
+          glow.addColorStop(0, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${0.72 * intensity * pulse})`);
+          glow.addColorStop(1, `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
   };
 
   GameState.Game.prototype.computeVisibilityPolygon = function (px, py, maxDist, maze) {

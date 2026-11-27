@@ -18,18 +18,20 @@
     }
 
     rollAltarSingleReward() {
-      const amount = this.game.level >= 5 ? 2 : 1;
       const isBreaker = Math.random() < 2 / 3;
+      const amount = isBreaker ? 2 : (this.game.level >= 5 ? 2 : 1);
       if (isBreaker) {
         this.game.player.wallBreakers += amount;
         return {
           type: 'BREAKER',
+          amount,
           name: this.game.t('reward_breaker', amount)
         };
       } else {
         this.game.player.antiGravCharges += amount;
         return {
           type: 'ANTIGRAV',
+          amount,
           name: this.game.t('reward_antigrav', amount)
         };
       }
@@ -621,16 +623,16 @@
       if (roll >= 3) {
         this.game.sound.playReward();
         let msg = '';
-        const amount = this.game.level >= 5 ? 2 : 1;
+        const antiGravAmount = this.game.level >= 5 ? 2 : 1;
         if (roll === 6) {
-          this.game.player.wallBreakers += amount;
-          this.game.player.antiGravCharges += amount;
-          msg = this.game.t('enc_die_jackpot', amount);
+          this.game.player.wallBreakers += 2;
+          this.game.player.antiGravCharges += antiGravAmount;
+          msg = this.game.t('enc_die_jackpot', 2, antiGravAmount);
         } else {
           const reward = this.rollAltarSingleReward();
           msg = reward.type === 'BREAKER'
-            ? this.game.t('enc_die_breaker', roll, amount)
-            : this.game.t('enc_die_antigrav', roll, amount);
+            ? this.game.t('enc_die_breaker', roll, reward.amount)
+            : this.game.t('enc_die_antigrav', roll, reward.amount);
         }
         this.finishEncounter(true, msg, '', () => this.game.updateHUD());
       } else {
