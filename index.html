@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON BREACH v2.2 // Kuantum Labirenti</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header with Branding -->
+    <header class="game-header">
+      <div class="title-wrap">
+        <h1 class="game-title" id="gameTitle">NEON BREACH</h1>
+        <span class="badge" id="badgeText">v2.2 // KUANTUM LABİRENTİ</span>
+      </div>
+    </header>
+
+    <!-- Top HUD Bar -->
+    <div class="hud-bar">
+      <!-- Level Indicator -->
+      <div class="hud-card level-card" title="Mevcut Labirent Sektörü">
+        <div class="hud-label">
+          <svg class="hud-icon icon-cyan" viewBox="0 0 24 24" width="16" height="16">
+            <path fill="currentColor" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <span id="labelSector">SEKTÖR</span>
+        </div>
+        <div class="hud-value" id="levelDisplay">LVL 1 (19x19)</div>
+      </div>
+
+      <!-- Wall Breakers Counter -->
+      <div class="hud-card" title="Duvar Kırıcı Hakları (Sadece Kozmik Sunaklardan kazanılır)">
+        <div class="hud-label">
+          <svg class="hud-icon icon-orange" viewBox="0 0 24 24" width="16" height="16">
+            <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14l-4-4 1.4-1.4 2.6 2.6 6.6-6.6L18 9l-7 8z"/>
+          </svg>
+          <span id="labelBreakers">DUVAR KIRMA</span>
+        </div>
+        <div class="breaker-charges" id="breakerCharges">
+          <span class="charge-text" id="breakerText">0</span>
+          <span class="charge-hint" id="hintBreaker">[SPACE]</span>
+        </div>
+      </div>
+
+      <!-- Anti-Gravity Levitation Charges -->
+      <div class="hud-card anti-grav-card" title="Yerçekimsiz Süzülme (1.3sn süre, 4.5 kare görüş, oto-yenilenme yok)">
+        <div class="hud-label">
+          <svg class="hud-icon icon-purple" viewBox="0 0 24 24" width="16" height="16">
+            <path fill="currentColor" d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+          </svg>
+          <span id="labelAntiGrav">SÜZÜLME (1.3sn)</span>
+        </div>
+        <div class="anti-grav-info">
+          <div class="charge-text" id="antiGravCount">1</div>
+          <div class="meter-bar-small">
+            <div class="meter-fill" id="antiGravMeter"></div>
+          </div>
+          <span class="charge-hint" id="hintAntiGrav">[SHIFT]</span>
+        </div>
+      </div>
+
+      <!-- Cosmic Shift Countdown -->
+      <div class="hud-card map-shift-card">
+        <div class="hud-label">
+          <span class="hud-icon icon-purple" aria-hidden="true">✦</span>
+          <span id="labelMapShift">KOZMİK KAYMA</span>
+        </div>
+        <div class="hud-value map-shift-value" id="mapShiftDisplay">02:00.0</div>
+        <div class="map-shift-meter" id="mapShiftProgress" role="progressbar" aria-label="Kozmik kaymaya kalan süre" aria-valuemin="0" aria-valuemax="120" aria-valuenow="120">
+          <div class="map-shift-fill" id="mapShiftMeter"></div>
+        </div>
+      </div>
+
+      <!-- Timer -->
+      <div class="hud-card timer-card">
+        <div class="hud-label">
+          <svg class="hud-icon icon-cyan" viewBox="0 0 24 24" width="16" height="16">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path fill="none" stroke="currentColor" stroke-width="2" d="M12 7v5l3 3"/>
+          </svg>
+          <span id="labelTime">SÜRE</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">00:00.0</div>
+      </div>
+
+      <!-- Controls Buttons & Language Toggle -->
+      <div class="hud-actions">
+        <button id="btnLang" class="btn btn-lang" title="Dil Değiştir / Switch Language">TR</button>
+        <button id="btnPause" class="btn btn-secondary btn-pause" type="button" aria-pressed="false">
+          <span id="btnPauseText">Duraklat</span>
+        </button>
+        <button id="btnRestart" class="btn btn-primary" title="Sektörü Yeniden Başlat (R)">
+          <svg viewBox="0 0 24 24" width="16" height="16">
+            <path fill="currentColor" d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+          </svg>
+          <span id="btnRestartText">Yeniden Başlat</span>
+        </button>
+        <button id="btnSound" class="btn btn-secondary" title="Ses Aç/Kapat">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas Stage -->
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="684" height="684"></canvas>
+
+      <div class="pause-overlay" id="pauseOverlay" aria-live="polite">
+        <div class="pause-card">
+          <strong id="pauseOverlayTitle">OYUN DURAKLATILDI</strong>
+          <span id="pauseOverlayDesc">Devam etmek için düğmeye bas.</span>
+        </div>
+      </div>
+
+      <div class="hunter-status" id="hunterStatus" hidden aria-live="polite">
+        <span class="hunter-status-orb" aria-hidden="true"></span>
+        <strong id="hunterStatusText">HAYALET AVCI AKTİF</strong>
+      </div>
+
+      <!-- Alert Banners -->
+      <div class="screen-alert" id="screenAlert">
+        <div class="alert-box danger">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-text">
+            <strong id="alertTitle">KUANTUM ÇÖKÜŞÜ!</strong>
+            <span id="alertDesc">Duvarın içinde sıkışıldı! Başlangıç hücresine dönülüyor...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-shift-warning" id="mapShiftWarning">
+        <div class="alert-box warning-violet">
+          <span class="alert-icon">🌌</span>
+          <div class="alert-text">
+            <strong id="mapShiftWarningTitle">KOZMİK KAYMA YAKLAŞIYOR</strong>
+            <span id="mapShiftTimerText">Harita 2.5sn içinde yeniden şekilleniyor...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Encounter Modal (Singularities & Altars) -->
+      <div class="modal-backdrop" id="encounterModal">
+        <div class="modal-card encounter-card" id="encounterCard">
+          <div class="encounter-header">
+            <span class="modal-badge" id="encBadge">KOZMİK SUNAK</span>
+            <h2 class="modal-title" id="encTitle">ÜÇ BARDAK OYUNU</h2>
+            <p class="enc-description" id="encDesc">Kupalar yer değiştirirken gizlenen kırmızı topu dikkatle takip et!</p>
+          </div>
+          <div class="encounter-body" id="encBody">
+            <!-- Dynamically populated by mini-games -->
+          </div>
+          <div class="encounter-footer" id="encFooter">
+            <!-- Buttons & Action status -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Cleared Victory Modal -->
+      <div class="modal-backdrop" id="victoryModal">
+        <div class="modal-card">
+          <div class="modal-badge" id="vicBadge">PORTAL SENKRONİZE EDİLDİ</div>
+          <h2 class="modal-title" id="vicTitle">SEKTÖR TAMAMLANDI!</h2>
+          <div class="victory-stats">
+            <div class="stat-box">
+              <span class="stat-name" id="labelVicTime">SEKTÖR SÜRESİ</span>
+              <span class="stat-val" id="vicTime">00:00.0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-name" id="labelVicWalls">YIKILAN DUVAR</span>
+              <span class="stat-val" id="vicWalls">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-name" id="labelVicNextGrid">SONRAKİ HARİTA</span>
+              <span class="stat-val" id="vicNextGrid">23x23</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btnNextLevel" class="btn btn-primary btn-large">
+              <span id="btnNextLevelText">Sonraki Sektöre Gir</span>
+              <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Control Hints Bar -->
+    <footer class="controls-legend" id="controlsLegend">
+      <div class="control-tip">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
+        <span id="legendMove">Hareket</span>
+      </div>
+      <div class="control-tip">
+        <kbd>Space</kbd>
+        <span id="legendBreak">Duvar Kır</span>
+      </div>
+      <div class="control-tip">
+        <kbd>Shift</kbd>
+        <span id="legendFly">Süzülme (1.3sn)</span>
+      </div>
+      <div class="control-tip">
+        <kbd>R</kbd>
+        <span id="legendRestart">Yeniden Başlat</span>
+      </div>
+      <div class="control-tip">
+        <kbd>P</kbd>
+        <span id="legendPause">Duraklat / Devam Et</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="i18n.js"></script>
+  <script src="minigames.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
