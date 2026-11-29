@@ -1274,6 +1274,10 @@
       this.btnLang = document.getElementById('btnLang');
       this.btnPause = document.getElementById('btnPause');
       this.btnPauseText = document.getElementById('btnPauseText');
+      this.btnFullscreen = document.getElementById('btnFullscreen');
+      this.touchControls = document.getElementById('touchControls');
+      this.btnTouchBreak = document.getElementById('touchBreak');
+      this.btnTouchFly = document.getElementById('touchFly');
       this.pauseOverlay = document.getElementById('pauseOverlay');
       this.hunterStatus = document.getElementById('hunterStatus');
       this.appContainer = document.querySelector('.app-container');
@@ -1320,6 +1324,8 @@
       this.portalAnimationAngle = 0;
 
       this.input = { up: false, down: false, left: false, right: false };
+      this.keyboardInput = { up: false, down: false, left: false, right: false };
+      this.touchDirectionPointers = new Map();
       this.lastTime = performance.now();
       this.alertTimeout = null;
 
@@ -1332,6 +1338,7 @@
 
     initLevel(lvl) {
       this.level = lvl;
+      this.clearMovementInputs();
       const gridDim = CONFIG.BASE_GRID + (lvl - 1) * CONFIG.GRID_INCREMENT;
 
       this.canvas.width = gridDim * CONFIG.TILE_SIZE;
@@ -1382,7 +1389,36 @@
     }
 
     initEvents() {
+      document.addEventListener('fullscreenchange', () => this.updateFullscreenControl());
+
+      this.touchControls.querySelectorAll('[data-direction]').forEach((button) => {
+        button.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          if (this.isPaused || this.isGameOver) return;
+          this.touchDirectionPointers.set(event.pointerId, button.dataset.direction);
+          button.setPointerCapture(event.pointerId);
+          this.syncMovementInputs();
+        });
+
+        const releaseDirection = (event) => {
+          if (this.touchDirectionPointers.delete(event.pointerId)) {
+            this.syncMovementInputs();
+          }
+        };
+        button.addEventListener('pointerup', releaseDirection);
+        button.addEventListener('pointercancel', releaseDirection);
+        button.addEventListener('lostpointercapture', releaseDirection);
+      });
+
       window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape' && document.fullscreenElement === this.appContainer) {
+          e.preventDefault();
+          this.toggleFullscreen();
+          return;
+        }
+
+        if (e.code === 'Space' && this.touchControls.contains(e.target)) return;
+
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
           e.preventDefault();
         }
@@ -1397,63 +1433,58 @@
         switch (e.code) {
           case 'KeyW':
           case 'ArrowUp':
-            this.input.up = true;
+            this.keyboardInput.up = true;
             break;
           case 'KeyS':
           case 'ArrowDown':
-            this.input.down = true;
+            this.keyboardInput.down = true;
             break;
           case 'KeyA':
           case 'ArrowLeft':
-            this.input.left = true;
+            this.keyboardInput.left = true;
             break;
           case 'KeyD':
           case 'ArrowRight':
-            this.input.right = true;
+            this.keyboardInput.right = true;
             break;
           case 'Space':
-            const res = this.player.breakWallFacing(this.maze);
-            if (res.success) this.screenShake = 10;
-            this.updateHUD();
+            this.useWallBreaker();
             break;
           case 'ShiftLeft':
           case 'ShiftRight':
-            if (this.player.triggerAntiGravity()) {
-              this.updateHUD();
-            }
+            this.useAntiGravity();
             break;
           case 'KeyR':
             this.initLevel(this.level);
             break;
         }
+        this.syncMovementInputs();
       });
 
       window.addEventListener('keyup', (e) => {
         switch (e.code) {
           case 'KeyW':
           case 'ArrowUp':
-            this.input.up = false;
+            this.keyboardInput.up = false;
             break;
           case 'KeyS':
           case 'ArrowDown':
-            this.input.down = false;
+            this.keyboardInput.down = false;
             break;
           case 'KeyA':
           case 'ArrowLeft':
-            this.input.left = false;
+            this.keyboardInput.left = false;
             break;
           case 'KeyD':
           case 'ArrowRight':
-            this.input.right = false;
+            this.keyboardInput.right = false;
             break;
         }
+        this.syncMovementInputs();
       });
 
       window.addEventListener('blur', () => {
-        this.input.up = false;
-        this.input.down = false;
-        this.input.left = false;
-        this.input.right = false;
+        this.clearMovementInputs();
       });
 
       this.btnRestart.addEventListener('click', () => {
@@ -1481,6 +1512,47 @@
         this.sound.init();
         this.togglePause();
       });
+
+      this.btnFullscreen.addEventListener('click', () => {
+        this.toggleFullscreen();
+      });
+
+      this.btnTouchBreak.addEventListener('click', () => {
+        this.sound.init();
+        this.useWallBreaker();
+      });
+
+      this.btnTouchFly.addEventListener('click', () => {
+        this.sound.init();
+        this.useAntiGravity();
+      });
+    }
+
+    syncMovementInputs() {
+      const touchDirections = new Set(this.touchDirectionPointers.values());
+      for (const direction of ['up', 'down', 'left', 'right']) {
+        this.input[direction] = this.keyboardInput[direction] || touchDirections.has(direction);
+      }
+    }
+
+    clearMovementInputs() {
+      this.touchDirectionPointers.clear();
+      for (const direction of ['up', 'down', 'left', 'right']) {
+        this.keyboardInput[direction] = false;
+        this.input[direction] = false;
+      }
+    }
+
+    useWallBreaker() {
+      if (this.isPaused || this.isGameOver) return;
+      const result = this.player.breakWallFacing(this.maze);
+      if (result.success) this.screenShake = 10;
+      this.updateHUD();
+    }
+
+    useAntiGravity() {
+      if (this.isPaused || this.isGameOver) return;
+      if (this.player.triggerAntiGravity()) this.updateHUD();
     }
 
     togglePause() {
@@ -1492,10 +1564,31 @@
       this.appContainer.classList.toggle('game-paused', this.isManualPaused);
       this.btnPauseText.textContent = this.t(this.isManualPaused ? 'btn_resume' : 'btn_pause');
       this.btnPause.setAttribute('aria-pressed', String(this.isManualPaused));
-      this.input.up = false;
-      this.input.down = false;
-      this.input.left = false;
-      this.input.right = false;
+      this.clearMovementInputs();
+    }
+
+    updateFullscreenControl() {
+      const isFullscreen = document.fullscreenElement === this.appContainer;
+      const label = this.t(isFullscreen ? 'title_exit_fullscreen' : 'title_fullscreen');
+      this.btnFullscreen.setAttribute('aria-label', label);
+      this.btnFullscreen.setAttribute('aria-pressed', String(isFullscreen));
+      this.btnFullscreen.title = label;
+    }
+
+    async toggleFullscreen() {
+      try {
+        if (document.fullscreenElement === this.appContainer) {
+          await document.exitFullscreen();
+        } else {
+          if (!this.appContainer.requestFullscreen) {
+            throw new Error('Fullscreen API is not supported');
+          }
+          await this.appContainer.requestFullscreen();
+        }
+      } catch (error) {
+        console.error('Fullscreen toggle failed:', error);
+        this.triggerAlert(this.t('fullscreen_error_title'), this.t('fullscreen_error_desc'));
+      }
     }
 
     setHunterStatusVisible(visible) {

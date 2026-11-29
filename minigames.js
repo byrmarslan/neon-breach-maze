@@ -38,6 +38,7 @@
     }
 
     openEncounter(badgeKey, badgeClass, setup) {
+      this.game.clearMovementInputs();
       this.game.isPaused = true;
       this.game.btnPause.disabled = true;
       this.encBadge.textContent = this.game.t(badgeKey);

@@ -13,6 +13,10 @@
       btn_restart: 'Yeniden Başlat',
       btn_pause: 'Duraklat',
       btn_resume: 'Devam Et',
+      title_fullscreen: 'Tam ekranı aç',
+      title_exit_fullscreen: 'Tam ekrandan çık',
+      fullscreen_error_title: 'TAM EKRAN AÇILAMADI',
+      fullscreen_error_desc: 'Tarayıcı tam ekran modunu başlatamadı.',
       btn_next_level: 'Sonraki Sektöre Gir',
       title_sector: 'Mevcut Labirent Sektörü',
       title_breakers: 'Duvar Kırıcı Hakları (Sadece Kozmik Sunaklardan kazanılır)',
@@ -26,6 +30,15 @@
       legend_fly: 'Süzülme (1.3sn)',
       legend_restart: 'Yeniden Başlat',
       legend_pause: 'Duraklat / Devam Et',
+      touch_controls: 'Dokunmatik kontroller',
+      touch_directions: 'Yön kontrolleri',
+      touch_actions: 'Eylem kontrolleri',
+      touch_up: 'Yukarı',
+      touch_down: 'Aşağı',
+      touch_left: 'Sola',
+      touch_right: 'Sağa',
+      touch_break: 'Duvar kır',
+      touch_fly: 'Süzül',
       // Alerts
       alert_hazard_title: 'ELEKTRO-IZGARA TUZAĞI!',
       alert_hazard_desc: 'Elektrikli ızgaraya basıldı! Tuzak kalıcı olarak devre dışı kaldı.',
@@ -55,8 +68,8 @@
       modal_proceed: 'Devam Et',
       reward_breaker: (amount) => `+${amount} Duvar Kırıcı`,
       reward_antigrav: (amount) => `+${amount} Süzülme Hakkı`,
-      coin_heads_name: 'YAZI (Turkuaz)',
-      coin_tails_name: 'TURA (Kehribar)',
+      coin_heads_name: 'YAZI',
+      coin_tails_name: 'TURA',
       badge_singularity: 'KARADELİK TEKİLLİĞİ',
       badge_altar: 'KOZMİK SUNAK',
       // Singularity 1: Frequency Lock
@@ -89,9 +102,9 @@
       enc_die_void: (r) => `ZAR ${r} GELDİ! Kozmik boşluk... kaynak kazanılamadı.`,
       // Altar 3: Quantum Coin Flip
       enc_coin_title: 'KUANTUM YAZI-TURA',
-      enc_coin_desc: 'Kozmik öz elde etmek için Turkuaz Bulutsu (Yazı) veya Kehribar Nova (Tura) seç.',
-      enc_coin_heads: 'YAZI (Turkuaz)',
-      enc_coin_tails: 'TURA (Kehribar)',
+      enc_coin_desc: 'Kozmik öz kazanmak için yazı veya tura seç.',
+      enc_coin_heads: 'YAZI',
+      enc_coin_tails: 'TURA',
       enc_coin_win: (out, r) => `BAŞARILI! Para ${out} geldi! Kazanılan: ${r}!`,
       enc_coin_lose: (out) => `ISKA! Para ${out} geldi. Kozmik öz dağıldı.`,
     },
@@ -105,6 +118,10 @@
       btn_restart: 'Restart',
       btn_pause: 'Pause',
       btn_resume: 'Resume',
+      title_fullscreen: 'Enter fullscreen',
+      title_exit_fullscreen: 'Exit fullscreen',
+      fullscreen_error_title: 'FULLSCREEN UNAVAILABLE',
+      fullscreen_error_desc: 'The browser could not enter fullscreen mode.',
       btn_next_level: 'Enter Next Sector',
       title_sector: 'Current Maze Sector',
       title_breakers: 'Wall Breaker Charges (Earned only from Cosmic Altars)',
@@ -118,6 +135,15 @@
       legend_fly: 'Levitation (1.3s)',
       legend_restart: 'Restart',
       legend_pause: 'Pause / Resume',
+      touch_controls: 'Touch controls',
+      touch_directions: 'Movement controls',
+      touch_actions: 'Action controls',
+      touch_up: 'Up',
+      touch_down: 'Down',
+      touch_left: 'Left',
+      touch_right: 'Right',
+      touch_break: 'Break wall',
+      touch_fly: 'Levitate',
       // Alerts
       alert_hazard_title: 'ELECTRO-GRID HAZARD!',
       alert_hazard_desc: 'Electric grate stepped on! Trap is permanently deactivated.',
@@ -147,8 +173,8 @@
       modal_proceed: 'Proceed',
       reward_breaker: (amount) => `+${amount} Wall Breaker ${amount === 1 ? 'Charge' : 'Charges'}`,
       reward_antigrav: (amount) => `+${amount} Anti-Gravity ${amount === 1 ? 'Charge' : 'Charges'}`,
-      coin_heads_name: 'HEADS (Cyan)',
-      coin_tails_name: 'TAILS (Amber)',
+      coin_heads_name: 'HEADS',
+      coin_tails_name: 'TAILS',
       badge_singularity: 'UNSTABLE SINGULARITY',
       badge_altar: 'COSMIC ALTAR',
       // Singularity 1: Frequency Lock
@@ -181,9 +207,9 @@
       enc_die_void: (r) => `ROLLED A ${r}! Cosmic static... no resources recovered.`,
       // Altar 3: Quantum Coin Flip
       enc_coin_title: 'QUANTUM COIN FLIP',
-      enc_coin_desc: 'Call Heads (Cyan Nebula) or Tails (Amber Nova) to claim cosmic essence.',
-      enc_coin_heads: 'HEADS (Cyan)',
-      enc_coin_tails: 'TAILS (Amber)',
+      enc_coin_desc: 'Choose heads or tails to claim cosmic essence.',
+      enc_coin_heads: 'HEADS',
+      enc_coin_tails: 'TAILS',
       enc_coin_win: (out, r) => `SUCCESS! Coin landed on ${out}! Earned ${r}!`,
       enc_coin_lose: (out) => `MISSED! Coin landed on ${out}. Essence vanished.`,
     }
@@ -226,6 +252,25 @@
       setTxt('btnRestartText', this.t('btn_restart'));
       setTxt('btnPauseText', this.t(this.isManualPaused ? 'btn_resume' : 'btn_pause'));
       setTxt('btnNextLevelText', this.t('btn_next_level'));
+      this.updateFullscreenControl();
+      setTxt('touchBreakText', this.t('touch_break'));
+      setTxt('touchFlyText', this.t('touch_fly'));
+
+      const touchLabels = [
+        ['touchControls', 'touch_controls'],
+        ['touchDpad', 'touch_directions'],
+        ['touchActions', 'touch_actions'],
+        ['touchUp', 'touch_up'],
+        ['touchDown', 'touch_down'],
+        ['touchLeft', 'touch_left'],
+        ['touchRight', 'touch_right'],
+        ['touchBreak', 'touch_break'],
+        ['touchFly', 'touch_fly']
+      ];
+      touchLabels.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('aria-label', this.t(key));
+      });
 
       setTxt('legendMove', this.t('legend_move'));
       setTxt('legendBreak', this.t('legend_break'));
