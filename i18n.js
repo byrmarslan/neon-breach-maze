@@ -4,7 +4,6 @@
   const GameState = window.GameState;
   const I18N = {
     TR: {
-      badge_version: 'v2.2 // KUANTUM LABİRENTİ',
       label_sector: 'SEKTÖR',
       label_breakers: 'DUVAR KIRMA',
       label_antigrav: 'SÜZÜLME (1.3sn)',
@@ -58,11 +57,11 @@
       map_shift_timer: (t) => `Harita ${t}sn içinde yeniden şekilleniyor...`,
       pause_title: 'OYUN DURAKLATILDI',
       pause_desc: "Devam etmek için P'ye veya düğmeye bas.",
+      save_error_title: 'İLERLEME KAYDEDİLEMEDİ',
+      save_error_desc: 'Tarayıcı kaydına erişilemedi; bölüm ilerlemesi saklanamayabilir.',
       // Victory Modal
-      vic_badge: 'PORTAL SENKRONİZE EDİLDİ',
       vic_title: (lvl) => `SEKTÖR ${lvl} TAMAMLANDI!`,
       vic_time: 'SEKTÖR SÜRESİ',
-      vic_walls: 'YIKILAN DUVAR',
       vic_next_grid: 'SONRAKİ HARİTA',
       // Encounters & Modals
       modal_proceed: 'Devam Et',
@@ -85,31 +84,23 @@
       enc_sing_win: 'SOLUCAN DELİĞİ STABİLİZE EDİLDİ! Çıkış Portalına ~%50 daha yakına ışınlandın!',
       enc_sing_lose: 'KARA DELİK ÇÖKTÜ! Sektörün en uzak ucuna fırlatıldın!',
       // Altar 1: Three-Cup Shell Game
-      enc_shell_title: 'ÜÇ BARDAK OYUNU',
-      enc_shell_desc: 'Kupalar yer değiştirirken gizlenen parlak kırmızı topu dikkatle takip et!',
-      enc_shell_revealing: 'KIRMIZI TOP GÖSTERİLİYOR...',
-      enc_shell_shuffling: 'BARDAKLAR KARIŞTIRILIYOR (6 HAMLE)...',
-      enc_shell_guess: 'KIRMIZI TOP HANGİ BARDAKTA? TAHMİN ETMEK İÇİN TIKLA!',
-      enc_shell_win: (r) => `KIRMIZI TOP BULUNDU! Kozmik öz kazanıldı: ${r}!`,
-      enc_shell_lose: 'BOŞ BARDAK! Kırmızı top dikkatinden kaçtı.',
+      enc_shell_desc: 'Kırmızı topu bul',
+      enc_shell_win: (r) => `Kazandın: ${r}`,
+      enc_shell_lose: 'Kaybettin.',
       // Altar 2: Cosmic Die
-      enc_die_title: 'KOZMİK ZAR',
-      enc_die_desc: '6 yüzlü kuantum zarını at. (1-2: Boş | 3-5: Hak | 6: İki tür haktan da kazan)',
       enc_die_btn: 'ZAR AT',
-      enc_die_jackpot: (breakers, antiGrav) => `ZAR 6 GELDİ! BÜYÜK İKRAMİYE! +${breakers} Duvar Kırıcı VE +${antiGrav} Süzülme Hakkı!`,
-      enc_die_breaker: (r, amount) => `ZAR ${r} GELDİ! +${amount} Duvar Kırıcı Hakkı kazanıldı!`,
-      enc_die_antigrav: (r, amount) => `ZAR ${r} GELDİ! +${amount} Yerçekimsiz Süzülme Hakkı kazanıldı!`,
-      enc_die_void: (r) => `ZAR ${r} GELDİ! Kozmik boşluk... kaynak kazanılamadı.`,
+      enc_die_jackpot: (breakers, antiGrav) => `+${breakers} Duvar Kırıcı, +${antiGrav} Süzülme`,
+      enc_die_breaker: (r, amount) => `+${amount} Duvar Kırıcı`,
+      enc_die_antigrav: (r, amount) => `+${amount} Süzülme`,
+      enc_die_void: (r) => 'Ödül yok.',
       // Altar 3: Quantum Coin Flip
-      enc_coin_title: 'KUANTUM YAZI-TURA',
-      enc_coin_desc: 'Kozmik öz kazanmak için yazı veya tura seç.',
+      enc_coin_desc: 'Yazı mı, tura mı?',
       enc_coin_heads: 'YAZI',
       enc_coin_tails: 'TURA',
-      enc_coin_win: (out, r) => `BAŞARILI! Para ${out} geldi! Kazanılan: ${r}!`,
-      enc_coin_lose: (out) => `ISKA! Para ${out} geldi. Kozmik öz dağıldı.`,
+      enc_coin_win: (out, r) => `Kazandın: ${r}`,
+      enc_coin_lose: () => 'Kaybettin.',
     },
     EN: {
-      badge_version: 'v2.2 // QUANTUM LABYRINTH',
       label_sector: 'SECTOR',
       label_breakers: 'WALL BREAKERS',
       label_antigrav: 'LEVITATION (1.3s)',
@@ -163,11 +154,11 @@
       map_shift_timer: (t) => `The maze reshapes in ${t}s...`,
       pause_title: 'GAME PAUSED',
       pause_desc: 'Press P or the button to resume.',
+      save_error_title: 'PROGRESS NOT SAVED',
+      save_error_desc: 'Browser storage is unavailable; sector progress may not be saved.',
       // Victory Modal
-      vic_badge: 'PORTAL SYNCHRONIZED',
       vic_title: (lvl) => `SECTOR ${lvl} CLEARED!`,
       vic_time: 'SECTOR TIME',
-      vic_walls: 'WALLS BREACHED',
       vic_next_grid: 'NEXT SECTOR',
       // Encounters & Modals
       modal_proceed: 'Proceed',
@@ -190,28 +181,21 @@
       enc_sing_win: 'WORMHOLE STABILIZED! Teleported ~50% closer to the Exit Portal!',
       enc_sing_lose: 'BLACK HOLE COLLAPSE! Flung to the farthest sector edge!',
       // Altar 1: Three-Cup Shell Game
-      enc_shell_title: 'THREE-CUP SHELL GAME',
-      enc_shell_desc: 'Keep your eyes glued to the bright red ball as the cups shuffle!',
-      enc_shell_revealing: 'REVEALING THE RED BALL...',
-      enc_shell_shuffling: 'SHUFFLING CUPS (6 SWAPS)...',
-      enc_shell_guess: 'WHICH CUP HOLDS THE RED BALL? CLICK TO GUESS!',
-      enc_shell_win: (r) => `RED BALL DISCOVERED! Cosmic essence extracted: ${r}!`,
-      enc_shell_lose: 'EMPTY CUP! The red ball eluded your senses.',
+      enc_shell_desc: 'Find the red ball',
+      enc_shell_win: (r) => `Won: ${r}`,
+      enc_shell_lose: 'You lost.',
       // Altar 2: Cosmic Die
-      enc_die_title: 'THE COSMIC DIE',
-      enc_die_desc: 'Roll the 6-sided quantum die. (1-2: Void | 3-5: Charge | 6: Both charges)',
       enc_die_btn: 'ROLL DIE',
-      enc_die_jackpot: (breakers, antiGrav) => `ROLLED A 6! JACKPOT! Granted +${breakers} Wall Breakers AND +${antiGrav} Anti-Gravity Charges!`,
-      enc_die_breaker: (r, amount) => `ROLLED A ${r}! Granted +${amount} Wall Breaker ${amount === 1 ? 'Charge' : 'Charges'}!`,
-      enc_die_antigrav: (r, amount) => `ROLLED A ${r}! Granted +${amount} Anti-Gravity ${amount === 1 ? 'Charge' : 'Charges'}!`,
-      enc_die_void: (r) => `ROLLED A ${r}! Cosmic static... no resources recovered.`,
+      enc_die_jackpot: (breakers, antiGrav) => `+${breakers} Wall Breakers, +${antiGrav} Levitation`,
+      enc_die_breaker: (r, amount) => `+${amount} Wall Breaker${amount === 1 ? '' : 's'}`,
+      enc_die_antigrav: (r, amount) => `+${amount} Levitation`,
+      enc_die_void: (r) => 'No reward.',
       // Altar 3: Quantum Coin Flip
-      enc_coin_title: 'QUANTUM COIN FLIP',
-      enc_coin_desc: 'Choose heads or tails to claim cosmic essence.',
+      enc_coin_desc: 'Heads or tails?',
       enc_coin_heads: 'HEADS',
       enc_coin_tails: 'TAILS',
-      enc_coin_win: (out, r) => `SUCCESS! Coin landed on ${out}! Earned ${r}!`,
-      enc_coin_lose: (out) => `MISSED! Coin landed on ${out}. Essence vanished.`,
+      enc_coin_win: (out, r) => `Won: ${r}`,
+      enc_coin_lose: () => 'You lost.',
     }
   };
   GameState.I18N = I18N;
@@ -243,7 +227,6 @@
         if (el && text !== undefined) el.textContent = text;
       };
 
-      setTxt('badgeText', this.t('badge_version'));
       setTxt('labelSector', this.t('label_sector'));
       setTxt('labelBreakers', this.t('label_breakers'));
       setTxt('labelAntiGrav', this.t('label_antigrav'));
@@ -272,15 +255,7 @@
         if (el) el.setAttribute('aria-label', this.t(key));
       });
 
-      setTxt('legendMove', this.t('legend_move'));
-      setTxt('legendBreak', this.t('legend_break'));
-      setTxt('legendFly', this.t('legend_fly'));
-      setTxt('legendRestart', this.t('legend_restart'));
-      setTxt('legendPause', this.t('legend_pause'));
-
-      setTxt('vicBadge', this.t('vic_badge'));
       setTxt('labelVicTime', this.t('vic_time'));
-      setTxt('labelVicWalls', this.t('vic_walls'));
       setTxt('labelVicNextGrid', this.t('vic_next_grid'));
       if (this.isGameOver) {
         setTxt('vicTitle', this.t('vic_title', this.level));

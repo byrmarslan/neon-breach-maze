@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NEON BREACH v2.2 // Kuantum Labirenti</title>
-  <link rel="stylesheet" href="style.css?v=20261129-1823">
+  <title>KUANTUM LABİRENTİ</title>
+  <link rel="stylesheet" href="style.css?v=20261129-1934">
 </head>
 <body>
   <div class="app-container">
     <!-- Header with Branding -->
     <header class="game-header">
       <div class="title-wrap">
-        <h1 class="game-title" id="gameTitle">NEON BREACH</h1>
-        <span class="badge" id="badgeText">v2.2 // KUANTUM LABİRENTİ</span>
+        <h1 class="game-title" id="gameTitle">KUANTUM LABİRENTİ</h1>
       </div>
     </header>
 
@@ -81,7 +80,7 @@
           </svg>
           <span id="labelTime">SÜRE</span>
         </div>
-        <div class="timer-display" id="timerDisplay">00:00.0</div>
+        <div class="timer-display" id="timerDisplay">00:00</div>
       </div>
 
       <!-- Controls Buttons & Language Toggle -->
@@ -149,8 +148,8 @@
         <div class="modal-card encounter-card" id="encounterCard">
           <div class="encounter-header">
             <span class="modal-badge" id="encBadge">KOZMİK SUNAK</span>
-            <h2 class="modal-title" id="encTitle">ÜÇ BARDAK OYUNU</h2>
-            <p class="enc-description" id="encDesc">Kupalar yer değiştirirken gizlenen kırmızı topu dikkatle takip et!</p>
+            <h2 class="modal-title" id="encTitle" hidden></h2>
+            <p class="enc-description" id="encDesc" hidden></p>
           </div>
           <div class="encounter-body" id="encBody">
             <!-- Dynamically populated by mini-games -->
@@ -164,16 +163,11 @@
       <!-- Level Cleared Victory Modal -->
       <div class="modal-backdrop" id="victoryModal">
         <div class="modal-card">
-          <div class="modal-badge" id="vicBadge">PORTAL SENKRONİZE EDİLDİ</div>
           <h2 class="modal-title" id="vicTitle">SEKTÖR TAMAMLANDI!</h2>
           <div class="victory-stats">
             <div class="stat-box">
               <span class="stat-name" id="labelVicTime">SEKTÖR SÜRESİ</span>
-              <span class="stat-val" id="vicTime">00:00.0</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-name" id="labelVicWalls">YIKILAN DUVAR</span>
-              <span class="stat-val" id="vicWalls">0</span>
+              <span class="stat-val" id="vicTime">00:00</span>
             </div>
             <div class="stat-box">
               <span class="stat-name" id="labelVicNextGrid">SONRAKİ HARİTA</span>
@@ -217,34 +211,11 @@
       </div>
     </div>
 
-    <!-- Control Hints Bar -->
-    <footer class="controls-legend" id="controlsLegend">
-      <div class="control-tip">
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd>
-        <span id="legendMove">Hareket</span>
-      </div>
-      <div class="control-tip">
-        <kbd>Space</kbd>
-        <span id="legendBreak">Duvar Kır</span>
-      </div>
-      <div class="control-tip">
-        <kbd>Shift</kbd>
-        <span id="legendFly">Süzülme (1.3sn)</span>
-      </div>
-      <div class="control-tip">
-        <kbd>R</kbd>
-        <span id="legendRestart">Yeniden Başlat</span>
-      </div>
-      <div class="control-tip">
-        <kbd>P</kbd>
-        <span id="legendPause">Duraklat / Devam Et</span>
-      </div>
-    </footer>
   </div>
 
-  <script src="game.js?v=20261129-1823"></script>
-  <script src="i18n.js?v=20261129-1823"></script>
-  <script src="minigames.js?v=20261129-1823"></script>
-  <script src="renderer.js?v=20261129-1823"></script>
+  <script src="game.js?v=20261129-1934"></script>
+  <script src="i18n.js?v=20261129-1934"></script>
+  <script src="minigames.js?v=20261129-1934"></script>
+  <script src="renderer.js?v=20261129-1934"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@
     GHOST_HUNTER_DURATION: 5,
     GHOST_HUNTER_SPEED_RATIO: 0.475,
   };
+  const CHECKPOINT_STORAGE_KEY = 'neon-breach-checkpoint-level';
 
   const TILE = {
     FLOOR: 0,
@@ -1291,10 +1292,8 @@
       this.victoryModal = document.getElementById('victoryModal');
       this.btnNextLevel = document.getElementById('btnNextLevel');
       this.btnNextLevelText = document.getElementById('btnNextLevelText');
-      this.vicBadge = document.getElementById('vicBadge');
       this.vicTitle = document.getElementById('vicTitle');
       this.vicTime = document.getElementById('vicTime');
-      this.vicWalls = document.getElementById('vicWalls');
       this.vicNextGrid = document.getElementById('vicNextGrid');
       this.pauseOverlayTitle = document.getElementById('pauseOverlayTitle');
       this.pauseOverlayDesc = document.getElementById('pauseOverlayDesc');
@@ -1306,7 +1305,9 @@
       this.particles = new ParticleSystem();
       this.encounters = new GameState.EncounterManager(this);
 
-      this.level = 1;
+      this.progressLoadError = false;
+      this.checkpointLevel = this.loadCheckpoint();
+      this.level = this.checkpointLevel;
       this.mapShiftInterval = CONFIG.MAP_SHIFT_INTERVAL;
       this.mapShiftTimeRemaining = this.mapShiftInterval;
       this.mapShiftWarningActive = false;
@@ -1332,8 +1333,40 @@
       this.applyTranslations();
       this.initLevel(this.level);
       this.initEvents();
+      if (this.progressLoadError) {
+        this.triggerAlert(this.t('save_error_title'), this.t('save_error_desc'));
+      }
 
       requestAnimationFrame(this.loop.bind(this));
+    }
+
+    loadCheckpoint() {
+      try {
+        const savedLevel = window.localStorage.getItem(CHECKPOINT_STORAGE_KEY);
+        if (savedLevel === null) return 1;
+
+        const level = Number(savedLevel);
+        const gridSize = CONFIG.BASE_GRID + (level - 1) * CONFIG.GRID_INCREMENT;
+        if (!Number.isSafeInteger(level) || level < 1 || !Number.isSafeInteger(gridSize)) {
+          throw new Error('Saved sector checkpoint is invalid');
+        }
+        return level;
+      } catch (error) {
+        this.progressLoadError = true;
+        console.error('Failed to load sector checkpoint:', error);
+        return 1;
+      }
+    }
+
+    saveCheckpoint(level) {
+      if (level <= this.checkpointLevel) return;
+      try {
+        window.localStorage.setItem(CHECKPOINT_STORAGE_KEY, String(level));
+        this.checkpointLevel = level;
+      } catch (error) {
+        console.error('Failed to save sector checkpoint:', error);
+        this.triggerAlert(this.t('save_error_title'), this.t('save_error_desc'));
+      }
     }
 
     initLevel(lvl) {
@@ -1635,7 +1668,7 @@
       }
 
       if (this.mapShiftWarningActive) {
-        this.mapShiftTimerText.textContent = this.t('map_shift_timer', this.mapShiftTimeRemaining.toFixed(1));
+        this.mapShiftTimerText.textContent = this.t('map_shift_timer', Math.ceil(this.mapShiftTimeRemaining));
         this.screenShake = Math.max(this.screenShake, 5);
         this.mapShiftPulseTimer -= dt;
         if (this.mapShiftPulseTimer <= 0) {
@@ -1754,13 +1787,12 @@
     triggerVictory() {
       this.isGameOver = true;
       this.btnPause.disabled = true;
+      this.saveCheckpoint(this.level + 1);
       this.sound.playVictory();
       this.particles.spawnCelebration(this.player.x, this.player.y, 60);
 
-      this.vicBadge.textContent = this.t('vic_badge');
       this.vicTitle.textContent = this.t('vic_title', this.level);
       this.vicTime.textContent = this.formatTime(this.gameTime);
-      this.vicWalls.textContent = `${this.player.wallsDestroyedCount}`;
       const nextDim = CONFIG.BASE_GRID + this.level * CONFIG.GRID_INCREMENT;
       this.vicNextGrid.textContent = `${nextDim}x${nextDim}`;
 

@@ -41,6 +41,9 @@
       this.game.clearMovementInputs();
       this.game.isPaused = true;
       this.game.btnPause.disabled = true;
+      this.encBadge.hidden = badgeClass.includes('badge-amber');
+      this.encTitle.hidden = false;
+      this.encDesc.hidden = false;
       this.encBadge.textContent = this.game.t(badgeKey);
       this.encBadge.className = badgeClass;
       setup();
@@ -396,8 +399,8 @@
     }
 
     runShellGame(tileR, tileC) {
-      this.encTitle.textContent = this.game.t('enc_shell_title');
-      this.encDesc.textContent = this.game.t('enc_shell_desc');
+      this.encTitle.textContent = this.game.t('enc_shell_desc');
+      this.encDesc.hidden = true;
 
       // Slot center offsets: Slot 0 = -96px, Slot 1 = 0px, Slot 2 = +96px
       const slotOffsets = [-96, 0, 96];
@@ -419,7 +422,7 @@
         </div>
       `;
 
-      this.encFooter.innerHTML = `<span id="shellStatus" style="font-family: monospace; font-size: 0.8rem; color: #fbbf24;">${this.game.t('enc_shell_revealing')}</span>`;
+      this.encFooter.innerHTML = '';
 
       const cups = [
         document.getElementById('cup0'),
@@ -427,7 +430,6 @@
         document.getElementById('cup2'),
       ];
       const redBall = document.getElementById('shellRedBall');
-      const statusText = document.getElementById('shellStatus');
 
       let ballCup = Math.floor(Math.random() * cups.length);
       // Track cup positions: cupPositions[cupId] = currentSlot (0, 1, or 2)
@@ -452,10 +454,6 @@
           // Hide red ball completely
           setTimeout(() => {
             redBall.style.display = 'none';
-            if (statusText) {
-              statusText.textContent = this.game.t('enc_shell_shuffling');
-              statusText.style.color = '#38bdf8';
-            }
             // Start 6 curved vertical arc swaps
             setTimeout(startShuffling, 350);
           }, 300);
@@ -524,11 +522,6 @@
         } else {
           // STEP 3: GUESS & REVEAL
           isInteractive = true;
-          if (statusText) {
-            statusText.textContent = this.game.t('enc_shell_guess');
-            statusText.style.color = '#fbbf24';
-          }
-
           cups.forEach((c) => c.classList.add('clickable'));
         }
       };
@@ -578,8 +571,10 @@
     }
 
     runCosmicDie(tileR, tileC) {
-      this.encTitle.textContent = this.game.t('enc_die_title');
-      this.encDesc.textContent = this.game.t('enc_die_desc');
+      this.encTitle.hidden = true;
+      this.encTitle.textContent = '';
+      this.encDesc.hidden = true;
+      this.encDesc.textContent = '';
 
       this.encBody.innerHTML = `
         <div class="die-container">
@@ -643,8 +638,8 @@
     }
 
     runCoinFlip(tileR, tileC) {
-      this.encTitle.textContent = this.game.t('enc_coin_title');
-      this.encDesc.textContent = this.game.t('enc_coin_desc');
+      this.encTitle.textContent = this.game.t('enc_coin_desc');
+      this.encDesc.hidden = true;
 
       this.encBody.innerHTML = `
         <div class="coin-container">

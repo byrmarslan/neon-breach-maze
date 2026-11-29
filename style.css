@@ -124,18 +124,6 @@ body {
   text-shadow: 0 0 24px rgba(56, 189, 248, 0.3);
 }
 
-.badge {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(139, 92, 246, 0.15);
-  color: var(--accent-purple-bright);
-  border: 1px solid rgba(139, 92, 246, 0.4);
-  letter-spacing: 0.06em;
-}
-
 /* ==========================================================================
    HUD Bar
    ========================================================================== */
@@ -987,41 +975,8 @@ body {
   color: var(--accent-cyan-bright);
 }
 
-/* ==========================================================================
-   Controls Legend Footer
-   ========================================================================== */
-.controls-legend {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 4px 6px;
-}
-
 .touch-controls {
   display: none;
-}
-
-.control-tip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-}
-
-kbd {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
 }
 
 /* ==========================================================================
@@ -1049,7 +1004,7 @@ kbd {
     max-width: 684px;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 4px;
     padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
     touch-action: none;
   }
